@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products - Smart Shop Brain</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .product-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .btn-edit {
+            background: #f59e0b;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+        .btn-edit:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+        }
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+        .btn-delete:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s ease;
+        }
+        .modal-content {
+            background: white;
+            margin: 3% auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s ease;
+        }
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 15px 15px 0 0;
+        }
+        .modal-header h2 {
+            margin: 0;
+            color: white;
+            border: none;
+            padding: 0;
+        }
+        .modal-body {
+            padding: 30px;
+        }
+        .close {
+            color: white;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .close:hover {
+            opacity: 0.8;
+        }
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        .btn-add-product {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0;
+        }
+        .btn-add-product:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+        .btn-clear-all {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-clear-all:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3);
+        }
+        .search-box {
+            margin-bottom: 20px;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1em;
+        }
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">🧠 Smart Shop Brain</div>
+                <div class="nav-links">
+                    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('manage_products') }}">Manage Products</a>
+                    <a href="{{ url_for('add_sales') }}">Add Sale</a>
+                    <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Page Header -->
+            <div class="page-header fade-in">
+                <h1>📦 Manage Products</h1>
+                <p>Add, edit, and manage your product inventory</p>
+            </div>
+
+            <!-- Messages -->
+            <div id="success-message" class="success-message"></div>
+            <div id="error-message" class="error-message"></div>
+
+            <!-- Action Buttons -->
+            <div class="button-group">
+                <button class="btn-add-product" onclick="openAddModal()">
+                    ➕ Add New Product
+                </button>
+                <button class="btn-clear-all" onclick="clearAllProducts()">
+                    🗑️ Clear All Products
+                </button>
+            </div>
+
+            <!-- Search Box -->
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="🔍 Search products by name or category..." onkeyup="searchProducts()">
+            </div>
+
+            <!-- Products Table -->
+            <div class="card fade-in">
+                <h2>Current Inventory ({{ products|length }} products)</h2>
+                <div class="table-container">
+                    {% if products %}
+                    <table id="products-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Cost Price</th>
+                                <th>Selling Price</th>
+                                <th>Margin %</th>
+                                <th>Stock</th>
+                                <th>Reorder Point</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in products %}
+                            <tr data-product-id="{{ product.id }}">
+                                <td>{{ product.id }}</td>
+                                <td><strong>{{ product.name }}</strong></td>
+                                <td>{{ product.category or 'N/A' }}</td>
+                                <td>₹{{ "%.2f"|format(product.cost_price) }}</td>
+                                <td>₹{{ "%.2f"|format(product.selling_price) }}</td>
+                                <td>
+                                    {% set margin = ((product.selling_price - product.cost_price) / product.selling_price * 100) if product.selling_price > 0 else 0 %}
+                                    <span class="badge {% if margin < 15 %}badge-danger{% elif margin < 30 %}badge-warning{% else %}badge-success{% endif %}">
+                                        {{ "%.1f"|format(margin) }}%
+                                    </span>
+                                </td>
+                                <td>{{ product.current_stock }}</td>
+                                <td>{{ product.reorder_point }}</td>
+                                <td class="product-actions">
+                                    <button class="btn-edit" onclick="editProduct({{ product.id }}, '{{ product.name|replace("'", "\\'") }}', '{{ product.category|replace("'", "\\'") if product.category else '' }}', {{ product.cost_price }}, {{ product.selling_price }}, {{ product.current_stock }}, {{ product.reorder_point }}, {{ product.lead_time_days }}, {{ product.storage_cost }})">
+                                        ✏️ Edit
+                                    </button>
+                                    <button class="btn-delete" onclick="deleteProduct({{ product.id }}, '{{ product.name|replace("'", "\\'") }}')">
+                                        🗑️ Delete
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📦</div>
+                        <p>No products in inventory</p>
+                        <p>Click "Add New Product" to get started!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal()">&times;</span>
+                <h2 id="modal-title">Add New Product</h2>
+            </div>
+            <div class="modal-body">
+                <form id="product-form" onsubmit="handleProductSubmit(event)">
+                    <input type="hidden" id="product-id">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="product-name">Product Name *</label>
+                            <input type="text" id="product-name" placeholder="e.g., Wireless Mouse" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <input type="text" id="category" placeholder="e.g., Electronics">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cost-price">Cost Price (₹) *</label>
+                            <input type="number" id="cost-price" step="0.01" min="0" placeholder="10.00" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="selling-price">Selling Price (₹) *</label>
+                            <input type="number" id="selling-price" step="0.01" min="0" placeholder="25.00" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="current-stock">Current Stock *</label>
+                            <input type="number" id="current-stock" min="0" placeholder="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reorder-point">Reorder Point *</label>
+                            <input type="number" id="reorder-point" min="0" placeholder="20" value="10" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="lead-time">Lead Time (days)</label>
+                            <input type="number" id="lead-time" min="1" placeholder="7" value="7">
+                        </div>
+                        <div class="form-group">
+                            <label for="storage-cost">Storage Cost (₹/unit/month)</label>
+                            <input type="number" id="storage-cost" step="0.01" min="0" placeholder="0.50" value="0">
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 25px;">
+                        <button type="submit" class="btn-primary" style="width: 100%;">
+                            <span id="submit-text">💾 Add Product</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Open Add Modal
+        function openAddModal() {
+            document.getElementById('modal-title').textContent = 'Add New Product';
+            document.getElementById('submit-text').textContent = '💾 Add Product';
+            document.getElementById('product-form').reset();
+            document.getElementById('product-id').value = '';
+            document.getElementById('productModal').style.display = 'block';
+        }
+
+        // Open Edit Modal
+        function editProduct(id, name, category, cost, selling, stock, reorder, leadTime, storageCost) {
+            document.getElementById('modal-title').textContent = 'Edit Product';
+            document.getElementById('submit-text').textContent = '✅ Update Product';
+            document.getElementById('product-id').value = id;
+            document.getElementById('product-name').value = name;
+            document.getElementById('category').value = category || '';
+            document.getElementById('cost-price').value = cost;
+            document.getElementById('selling-price').value = selling;
+            document.getElementById('current-stock').value = stock;
+            document.getElementById('reorder-point').value = reorder;
+            document.getElementById('lead-time').value = leadTime || 7;
+            document.getElementById('storage-cost').value = storageCost || 0;
+            document.getElementById('productModal').style.display = 'block';
+        }
+
+        // Close Modal
+        function closeModal() {
+            document.getElementById('productModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('productModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // Search Products
+        function searchProducts() {
+            const input = document.getElementById('search-input').value.toLowerCase();
+            const table = document.getElementById('products-table');
+            if (!table) return;
+            
+            const rows = table.getElementsByTagName('tr');
+
+            for (let i = 1; i < rows.length; i++) {
+                const cells = rows[i].getElementsByTagName('td');
+                if (cells.length > 0) {
+                    const name = cells[1].textContent.toLowerCase();
+                    const category = cells[2].textContent.toLowerCase();
+                    
+                    if (name.includes(input) || category.includes(input)) {
+                        rows[i].style.display = '';
+                    } else {
+                        rows[i].style.display = 'none';
+                    }
+                }
+            }
+        }
+
+        // Show Success Message
+        function showSuccess(message) {
+            const successDiv = document.getElementById('success-message');
+            successDiv.textContent = '✅ ' + message;
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        // Show Error Message
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = '❌ ' + message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Delete Product - FIXED VERSION
+        async function deleteProduct(id, name) {
+            console.log('Delete button clicked for product ID:', id);
+            
+            if (!confirm(`Are you sure you want to delete "${name}"?\n\nThis action cannot be undone.`)) {
+                return;
+            }
+
+            try {
+                console.log('Sending delete request for product ID:', id);
+                
+                const response = await fetch('/api/delete-product', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ product_id: id })
+                });
+
+                console.log('Response status:', response.status);
+                const result = await response.json();
+                console.log('Response data:', result);
+
+                if (result.success) {
+                    showSuccess('Product deleted successfully!');
+                    // Remove the row from table
+                    const row = document.querySelector(`tr[data-product-id="${id}"]`);
+                    if (row) {
+                        row.remove();
+                    }
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showError(result.error || 'Failed to delete product');
+                }
+            } catch (error) {
+                console.error('Error deleting product:', error);
+                showError('Failed to delete product: ' + error.message);
+            }
+        }
+
+        // Clear All Products
+        async function clearAllProducts() {
+            if (!confirm('⚠️ WARNING: This will delete ALL products from your inventory!\n\nThis action cannot be undone. Are you absolutely sure?')) {
+                return;
+            }
+
+            if (!confirm('Final confirmation: Delete ALL products and sales data?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/clear-all-products', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccess('All products cleared successfully!');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showError(result.error || 'Failed to clear products');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Failed to clear products: ' + error.message);
+            }
+        }
+
+        // Handle Form Submit
+        async function handleProductSubmit(event) {
+            event.preventDefault();
+
+            const productId = document.getElementById('product-id').value;
+            const isEdit = productId !== '';
+
+            const productData = {
+                name: document.getElementById('product-name').value,
+                category: document.getElementById('category').value,
+                cost_price: parseFloat(document.getElementById('cost-price').value),
+                selling_price: parseFloat(document.getElementById('selling-price').value),
+                current_stock: parseInt(document.getElementById('current-stock').value),
+                reorder_point: parseInt(document.getElementById('reorder-point').value),
+                lead_time_days: parseInt(document.getElementById('lead-time').value) || 7,
+                storage_cost: parseFloat(document.getElementById('storage-cost').value) || 0
+            };
+
+            if (isEdit) {
+                productData.product_id = productId;
+            }
+
+            try {
+                const endpoint = isEdit ? '/api/update-product' : '/api/add-product';
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(productData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    closeModal();
+                    showSuccess(isEdit ? 'Product updated successfully!' : 'Product added successfully!');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showError(result.error || 'Failed to save product');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Failed to save product: ' + error.message);
+            }
+        }
+
+        // Log page load
+        console.log('Manage Products page loaded');
+        console.log('Total products:', document.querySelectorAll('tbody tr').length);
+    </script>
+</body>
+</html>

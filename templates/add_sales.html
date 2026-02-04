@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Sale - Smart Shop Brain</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">🧠 Smart Shop Brain</div>
+                <div class="nav-links">
+                    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('manage_products') }}">Manage Products</a>
+                    <a href="{{ url_for('add_sales') }}">Add Sale</a>
+                    <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Page Header -->
+            <div class="page-header fade-in">
+                <h1>🛒 Record New Sale</h1>
+                <p>Add sales to keep inventory and analytics up to date</p>
+            </div>
+
+            <!-- Add New Product Form -->
+            <div class="card fade-in">
+                <h2>➕ Add New Product</h2>
+                <form id="product-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="product-name">Product Name *</label>
+                            <input type="text" id="product-name" placeholder="e.g., Wireless Mouse" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <input type="text" id="category" placeholder="e.g., Electronics">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cost-price">Cost Price (₹) *</label>
+                            <input type="number" id="cost-price" step="0.01" min="0" placeholder="10.00" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="selling-price">Selling Price (₹) *</label>
+                            <input type="number" id="selling-price" step="0.01" min="0" placeholder="25.00" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="current-stock">Initial Stock *</label>
+                            <input type="number" id="current-stock" min="0" placeholder="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reorder-point">Reorder Point</label>
+                            <input type="number" id="reorder-point" min="0" placeholder="20" value="10">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Add Product to Inventory</button>
+                </form>
+            </div>
+
+            <!-- Sale Form -->
+            <div class="card fade-in">
+                <h2>🛒 Record Sale</h2>
+                <form id="sale-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="product-select">Select Product</label>
+                            <select id="product-select" name="product_id" required>
+                                <option value="">Choose a product...</option>
+                                {% for product in products %}
+                                <option value="{{ product.id }}">
+                                    {{ product.name }} - ₹{{ product.selling_price }} (Stock: {{ product.current_stock }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="quantity">Quantity Sold</label>
+                            <input 
+                                type="number" 
+                                id="quantity" 
+                                name="quantity" 
+                                min="1" 
+                                placeholder="Enter quantity"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Record Sale</button>
+                </form>
+            </div>
+
+            <!-- Product List -->
+            <div class="card fade-in">
+                <h2>📋 Current Inventory</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Selling Price</th>
+                                <th>Current Stock</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in products %}
+                            <tr>
+                                <td><strong>{{ product.name }}</strong></td>
+                                <td>{{ product.category or 'N/A' }}</td>
+                                <td>₹{{ product.selling_price }}</td>
+                                <td>{{ product.current_stock }}</td>
+                                <td>
+                                    {% if product.current_stock <= product.reorder_point %}
+                                    <span class="badge badge-danger">Low Stock</span>
+                                    {% elif product.current_stock <= product.reorder_point * 2 %}
+                                    <span class="badge badge-warning">Medium</span>
+                                    {% else %}
+                                    <span class="badge badge-success">In Stock</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Smart Shop Brain</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">🧠 Smart Shop Brain</div>
+                <div class="nav-links">
+                    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('manage_products') }}">Manage Products</a>
+                    <a href="{{ url_for('add_sales') }}">Add Sale</a>
+                    <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Page Header -->
+            <div class="page-header fade-in">
+                <h1>📊 Analytics Dashboard</h1>
+                <p>Real-time insights powered by AI</p>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="stats-grid fade-in">
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-label">Today's Revenue</div>
+                    <div class="stat-value" id="today-revenue">₹0.00</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-label">Monthly Revenue</div>
+                    <div class="stat-value" id="month-revenue">₹0.00</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">💵</div>
+                    <div class="stat-label">Monthly Profit</div>
+                    <div class="stat-value" id="month-profit">₹0.00</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-label">Total Products</div>
+                    <div class="stat-value" id="total-products">0</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-label">Low Stock Alerts</div>
+                    <div class="stat-value" id="low-stock">0</div>
+                </div>
+            </div>
+
+            <!-- Fast Selling Products -->
+            <div class="card fade-in">
+                <h2>🚀 Fast-Selling Products</h2>
+                <p style="color: #64748b; margin-bottom: 20px;">Products with highest sales velocity in the last 7 days</p>
+                <div id="fast-selling-table"></div>
+            </div>
+
+            <!-- Reorder Alerts -->
+            <div class="card fade-in">
+                <h2>📦 Smart Reorder Alerts</h2>
+                <p style="color: #64748b; margin-bottom: 20px;">AI-calculated reorder points based on sales velocity and lead time</p>
+                <div id="reorder-alerts-table"></div>
+            </div>
+
+            <!-- Profit Killers -->
+            <div class="card fade-in">
+                <h2>💰 Profit Analysis</h2>
+                <p style="color: #64748b; margin-bottom: 20px;">Products with low margins that may be hurting profitability</p>
+                <div id="profit-killers-table"></div>
+            </div>
+
+            <!-- Price Optimization -->
+            <div class="card fade-in">
+                <h2>💵 Price Optimization</h2>
+                <p style="color: #64748b; margin-bottom: 20px;">AI-driven pricing recommendations to maximize profit</p>
+                <div id="price-optimization-table"></div>
+            </div>
+
+            <!-- Sales Prediction -->
+            <div class="card fade-in">
+                <h2>📈 Sales Predictions</h2>
+                <p style="color: #64748b; margin-bottom: 20px;">
+                    Forecast for the next 
+                    <select onchange="loadSalesPrediction(this.value)" style="display: inline-block; width: auto; padding: 5px 10px; margin: 0 5px;">
+                        <option value="week">Week</option>
+                        <option value="month">Month</option>
+                    </select>
+                    based on historical trends
+                </p>
+                <div id="prediction-table"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
